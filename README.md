@@ -1,7 +1,12 @@
 # skill-expiry
-Detect when an AI agent’s saved skills become stale after API, policy, or environment changes, and test when to repair, roll back, or stop.
 
-**The request succeeded. The report quietly skipped two records.** The saved skill still passes `window=24`. The fictional provider now interprets that value as minutes, and a response code alone cannot reveal the missing hours.
+**How can an agent tell when a saved skill succeeds but silently drops records?**
+
+The saved skill still sends `window=24`. The fictional service now reads that as minutes instead of hours. It returns HTTP 200 with two records missing.
+
+Across **32 simulated cases**, checking the field name and policy left five silent errors. Checking units and scope, then choosing a compatible skill version, brought that count to **zero**. Both approaches stopped 26 times. The difference was which requests they let through.
+
+[Compare the policies](#results) · [Inspect the cases](results.json)
 
 ## Reproduce case 16
 
@@ -20,7 +25,7 @@ python -m unittest -v
 
 The invariant is a 24-hour team digest from an approved EU environment, with an exclusive upper bound on record age. Region and approval are synthetic exercise rules.
 
-## Evaluate saved behavior
+## Results
 
 [The selector](skills.py) checks policy first. It reuses the current skill when the task still matches, tries the earlier reviewed version when the API rolls back to days, and repairs a known unit or default-scope change. If the time unit is unknown, it stops. Repair changes the proposed tool arguments in memory. It never edits another system.
 
